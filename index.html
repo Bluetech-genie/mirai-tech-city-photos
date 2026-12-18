@@ -95,7 +95,7 @@ $('tabs').innerHTML=D.map(d=>'<button class="tab" role="tab" data-k="'+d.k+'">'+
 let cur=[],idx=0,curK=null,dbh=null,dlh=null;
 function show(list,title,sub,folder,k,sec){
   list=list.filter(p=>!p.hide);cur=list;curK=k;$('h').textContent=title;$('sub').textContent=sub;
-    let ls=null;$('g').innerHTML=list.length?list.map((p,i)=>{const lab=sec?(p.g||p.s||'Around the day'):null;const h=(sec&&lab!==ls)?'<h3 class="sh">'+esc(lab)+'</h3>':'';ls=lab;return h+'<button class="ph" data-i="'+i+'" aria-label="'+esc(p.c)+'"><div class="sp" style="'+tsty(p.T)+'"></div>'+(k==='review'?'<span><b>#'+p.r+'</b> · '+esc((p.d.k==='popup'?p.dl:p.d.lab)+' · '+p.c)+'</span>':'')+'</button>'}).join(''):'<p class="empty">No tagged photos yet for that name. Try your day instead, or write to team@miraitech.city and we will find yours.</p>';
+    let ls=null;$('g').innerHTML=list.length?list.map((p,i)=>{const lab=sec?(p.g||p.s||'Around the day'):null;const h=(sec&&lab!==ls)?'<h3 class="sh">'+esc(lab)+'</h3>':'';ls=lab;return h+'<button class="ph" data-i="'+i+'" aria-label="'+esc(p.c)+'"><div class="sp" style="'+tsty(p.T)+'"></div><span>'+(k==='review'?'<b>#'+p.r+'</b> · '+esc((p.d.k==='popup'?p.dl:p.d.lab)+' · '+p.c):esc(p.c))+'</span></button>'}).join(''):'<p class="empty">No tagged photos yet for that name. Try your day instead, or write to team@miraitech.city and we will find yours.</p>';
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.k===k)));
 }
 function route(keep){
