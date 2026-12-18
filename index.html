@@ -120,7 +120,7 @@ $('lx').onclick=close;$('lp').onclick=()=>open(idx-1);$('ln').onclick=()=>open(i
 $('lb').onclick=e=>{if(e.target.id==='lb'||e.target.classList.contains('stage'))close()};
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;
   if(e.target.id==='ti'){const v=e.target.value.trim();if(e.key==='Enter'){e.preventDefault();if(v){addTag(v);e.target.value=''}else open(idx+1);return}if(e.key==='Escape'){close();return}if(v)return}if(e.key==='Escape')close();if(e.key==='ArrowLeft')open(idx-1);if(e.key==='ArrowRight')open(idx+1)});
-const TAG_URL='';
+const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('tc').innerHTML='';$('ts').textContent='';return;
   $('tc').innerHTML=p.p.map((n,i)=>'<button class="tchip" data-i="'+i+'" aria-label="Remove '+esc(n)+'">'+esc(n)+' <b aria-hidden="true">×</b></button>').join('')||'<span class="tnone">Nobody named yet</span>'}
 function capRefresh(){const p=cur[idx];$('lc').innerHTML=esc(p.c)+(p.p.length?'<small>'+esc(p.p.join(', '))+'</small>':'')+'<small>'+esc((p.d.k==='popup'?p.dl:p.d.lab)+' · '+(p.s||p.d.ses)+' · Photo: '+p.cr)+'</small>'}
