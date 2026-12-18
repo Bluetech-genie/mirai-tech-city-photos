@@ -1,0 +1,37 @@
+// Mirai Tech City photos: self-tagging backend (Google Apps Script bound to the "Gallery tags" sheet).
+// Deploy > New deployment > Web app: Execute as Me, Who has access: Anyone.
+// Rows: time | photo | name | approved. Delete a row to remove a tag.
+// APPROVE=true means tags only show after you tick "approved".
+const APPROVE = false;
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const s = ss.getSheetByName('tags') || ss.insertSheet('tags');
+  if (s.getLastRow() === 0) s.appendRow(['time', 'photo', 'name', 'approved']);
+  return s;
+}
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() {
+  const v = sheet_().getDataRange().getValues(), out = {};
+  for (let i = 1; i < v.length; i++) {
+    const k = String(v[i][1]), n = String(v[i][2]).replace(/^'/, '').trim();
+    if (!k || !n) continue;
+    if (APPROVE && v[i][3] !== true) continue;
+    (out[k] = out[k] || []).push(n);
+  }
+  return json_(out);
+}
+function doPost(e) {
+  let d = {};
+  try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ok: false}); }
+  const k = String(d.k || ''), n = String(d.n || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 80);
+  if (!/^k\d{1,3}_\d{1,5}_\d{1,5}_\d{1,5}_\d{1,5}$/.test(k) || n.length < 2) return json_({ok: false});
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const s = sheet_();
+    if (s.getLastRow() > 5000) return json_({ok: false});
+    s.appendRow([new Date(), k, "'" + n, !APPROVE]);
+  } finally { lock.releaseLock(); }
+  return json_({ok: true});
+}

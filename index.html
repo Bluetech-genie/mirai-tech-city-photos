@@ -76,7 +76,7 @@ footer a{color:var(--red)}
 <footer class="band">Photos by the Mirai team, volunteers and friends. Feel free to share them; please tag Mirai Tech City. Want a photo taken down or missing one? Write to team@miraitech.city.</footer>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
 <div class="stage"><button class="x" id="lx" aria-label="Close">Close</button><button class="nav prev" id="lp" aria-label="Previous photo">&#8249;</button><div id="li" role="img" aria-label=""></div><button class="nav next" id="ln" aria-label="Next photo">&#8250;</button></div>
-<div class="cap"><p id="lc"></p><div id="te" class="te" hidden><div id="tc" class="tchips"></div><input id="ti" list="tl" autocomplete="off" placeholder="Add a name, press Enter" aria-label="Add a person to this photo"><datalist id="tl"></datalist><span id="ts" class="ts" aria-live="polite"></span><button id="th" class="th">Remove this photo</button></div><p class="sv">Right-click or press and hold the photo to save it.</p></div>
+<div class="cap"><p id="lc"></p><div id="te" class="te" hidden><div id="tc" class="tchips"></div><input id="ti" list="tl" autocomplete="off" placeholder="Are you in this photo? Type your name, press Enter" aria-label="Add a person to this photo"><datalist id="tl"></datalist><span id="ts" class="ts" aria-live="polite"></span><button id="th" class="th">Remove this photo</button></div><p class="sv">Right-click or press and hold the photo to save it.</p></div>
 </div>
 <script>
 {
@@ -120,13 +120,16 @@ $('lx').onclick=close;$('lp').onclick=()=>open(idx-1);$('ln').onclick=()=>open(i
 $('lb').onclick=e=>{if(e.target.id==='lb'||e.target.classList.contains('stage'))close()};
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;
   if(e.target.id==='ti'){const v=e.target.value.trim();if(e.key==='Enter'){e.preventDefault();if(v){addTag(v);e.target.value=''}else open(idx+1);return}if(e.key==='Escape'){close();return}if(v)return}if(e.key==='Escape')close();if(e.key==='ArrowLeft')open(idx-1);if(e.key==='ArrowRight')open(idx+1)});
-function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!dbh;if(!dbh)return;
+const TAG_URL='';
+function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('tc').innerHTML='';$('ts').textContent='';return;
   $('tc').innerHTML=p.p.map((n,i)=>'<button class="tchip" data-i="'+i+'" aria-label="Remove '+esc(n)+'">'+esc(n)+' <b aria-hidden="true">×</b></button>').join('')||'<span class="tnone">Nobody named yet</span>'}
 function capRefresh(){const p=cur[idx];$('lc').innerHTML=esc(p.c)+(p.p.length?'<small>'+esc(p.p.join(', '))+'</small>':'')+'<small>'+esc((p.d.k==='popup'?p.dl:p.d.lab)+' · '+(p.s||p.d.ses)+' · Photo: '+p.cr)+'</small>'}
 let saving=Promise.resolve();
 function save(p){const st=$('ts');st.textContent='Saving…';const data={names:p.p.slice(),c:p.c,day:p.d.k,r:p.r||0,hide:!!p.hide};
   saving=saving.then(()=>dbh.doc('tags/'+p.key).set(data)).then(()=>{st.textContent='Saved'},()=>{st.textContent='Could not save. Try again.'})}
-function addTag(v){const p=cur[idx];const L=[...new Set(names.concat(SPK))],lv=v.toLowerCase();let m=L.find(n=>n.toLowerCase()===lv);if(!m){const c=L.filter(n=>n.toLowerCase().includes(lv));if(c.length===1)m=c[0]}const n=(m||v).slice(0,80);if(p.p.includes(n))return;p.p=p.p.concat(n);renderTags();capRefresh();save(p);refreshNames()}
+function addTag(v){if(!TAG_URL)return;const p=cur[idx];const L=[...new Set(names.concat(SPK))],lv=v.toLowerCase();let m=L.find(n=>n.toLowerCase()===lv);if(!m){const c=L.filter(n=>n.toLowerCase().includes(lv));if(c.length===1)m=c[0]}const n=(m||v).slice(0,80);if(p.p.includes(n)){$('ts').textContent=n+' is already tagged';return}p.p=p.p.concat(n);capRefresh();refreshNames();postTag(p.key,n)}
+function postTag(k,n){const st=$('ts');st.textContent='Saving…';fetch(TAG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({k,n})}).then(()=>{st.textContent='Thanks! Tagged '+n},()=>{st.textContent='Could not save. Try again.'})}
+if(TAG_URL)fetch(TAG_URL).then(r=>r.json()).then(t=>{let ch=false;for(const k in t){const p=byKey[k];if(!p||!Array.isArray(t[k]))continue;t[k].forEach(n=>{n=String(n).slice(0,80);if(n&&!p.p.includes(n)){p.p.push(n);ch=true}})}if(ch){refreshNames();refresh()}}).catch(()=>{});
 $('th').onclick=()=>{const p=cur[idx];p.hide=true;save(p);cur.splice(idx,1);if(!cur.length){close();return}open(idx)};
 $('tc').onclick=e=>{const b=e.target.closest('.tchip');if(!b)return;const p=cur[idx];p.p=p.p.filter((_,i)=>i!==+b.dataset.i);renderTags();capRefresh();save(p);$('ti').focus()};
 const imgs={};function sheet(i){return imgs[i]||(imgs[i]=new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src='F'+String(i).padStart(3,'0')+'.jpg'}))}
