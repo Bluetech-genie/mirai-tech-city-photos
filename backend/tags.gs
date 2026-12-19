@@ -35,8 +35,20 @@ function doGet() {
   if (rm.length) out._rm = rm;
   const u = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('uploads');
   if (u && u.getLastRow() > 1) {
-    const w = u.getDataRange().getValues(), ups = [];
+    // Column J "declined": tick it and the photo goes to the Drive bin (restorable for 30 days) and never shows.
+    if (u.getRange(1, 10).getValue() !== 'declined') {
+      u.getRange(1, 10, 1, 2).setValues([['declined', 'binned']]);
+      u.getRange(2, 10, u.getLastRow() - 1, 1).insertCheckboxes();
+    }
+    const w = u.getRange(1, 1, u.getLastRow(), 11).getValues(), ups = [];
     for (let i = 1; i < w.length; i++) {
+      if (w[i][9] === true) {
+        if (!w[i][10]) {
+          try { DriveApp.getFileById(String(w[i][6])).setTrashed(true); u.getRange(i + 1, 11).setValue(new Date()); }
+          catch (err) { console.error('bin failed: ' + err); }
+        }
+        continue;
+      }
       if (w[i][4] !== true) continue;
       const id = String(w[i][6] || ''); if (!/^[\w-]{10,80}$/.test(id)) continue;
       ups.push({id: id, t: String(w[i][2]).replace(/^'/, '').slice(0, 120), by: String(w[i][3]).replace(/^'/, '').replace(/\s*<.*$/, '').slice(0, 80), w: +w[i][7] || 0, h: +w[i][8] || 0});
@@ -124,7 +136,7 @@ function upload_(d, by, em) {
     f.setDescription((title ? title + '. ' : '') + 'Uploaded via the gallery by ' + by + ' <' + em + '>');
     try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
     u.appendRow([new Date(), "'" + fname, "'" + title, "'" + by + ' <' + em + '>', false, f.getUrl(), f.getId(), Math.min(+d.w || 0, 9999), Math.min(+d.h || 0, 9999)]);
-    u.getRange(u.getLastRow(), 5).insertCheckboxes();
+    u.getRange(u.getLastRow(), 5).insertCheckboxes(); u.getRange(u.getLastRow(), 10).insertCheckboxes();
   } finally { lock.releaseLock(); }
   return json_({ok: true});
 }
@@ -141,7 +153,7 @@ function uploaded_(d, by, em) {
       'Gallery: ' + n + ' new photo' + (n === 1 ? '' : 's') + ' to approve',
       by + ' (' + em + ') uploaded ' + n + ' photo' + (n === 1 ? '' : 's') + ' to the gallery.\n\n' +
       'Open the "uploads" tab, look at each link, and tick "approved" to show it on the site in "Shared by guests". ' +
-      'Leave it unticked to keep it hidden.\n' + ss.getUrl());
+      'Tick "declined" to reject it: the photo goes to the Drive bin and never shows.\n' + ss.getUrl());
   } catch (err) { console.error('mail failed: ' + err); }
   return json_({ok: true});
 }
