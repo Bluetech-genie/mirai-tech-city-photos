@@ -42,10 +42,11 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:9
 .chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 footer.band{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
 footer a{color:var(--red)}
-.lb{position:fixed;inset:0;z-index:20;background:rgba(8,7,9,.94);display:none;grid-template-rows:1fr auto;color:#f2eee8}
+.lb{position:fixed;inset:0;z-index:20;background:#0b0a0c;display:none;grid-template-rows:minmax(0,1fr) auto;overflow:hidden;color:#f2eee8}
 .lb.on{display:grid}
-.lb .stage{position:relative;display:flex;align-items:center;justify-content:center;padding:56px 64px 8px;min-height:0}
-.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px}
+.lb .stage{position:relative;display:flex;align-items:center;justify-content:center;padding:56px 64px 8px;min-height:0;overflow:hidden;container-type:size}
+.lb img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px}
+.lb .cap{position:relative;z-index:1;background:#0b0a0c}
 .lb .cap{padding:10px max(5vw,16px) 18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
 .lb .cap p{margin:0;max-width:70ch}.lb .cap small{display:block;color:#a39ca3;font-size:13px}
 .lb a.btn,.lb button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid #4a454c;background:none;color:#f2eee8;font:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
@@ -112,7 +113,7 @@ function route(keep){
 function byName(n){const l=all.filter(p=>p.p.some(x=>x.toLowerCase().includes(n.toLowerCase())));show(l,n,l.length+' photo'+(l.length===1?'':'s')+' across the month',null,null,false)}
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{location.hash='day-'+t.dataset.k});
 $('q').oninput=e=>{const v=e.target.value.trim();if(v.length<2){if(location.hash.startsWith('#s-'))history.replaceState(null,'','#');route(true);return}const ex=names.find(n=>n.toLowerCase()===v.toLowerCase());if(ex){history.replaceState(null,'','#s-'+slug(ex))}byName(v)};
-function open(i){idx=(i+cur.length)%cur.length;const p=cur[idx];const F=p.F,li=$('li');li.setAttribute('style',bg(F,FD)+';aspect-ratio:'+F[3]+'/'+F[4]+';width:min(100%,calc((100vh - 200px)*'+(F[3]/F[4])+'))');li.setAttribute('aria-label',p.c);
+function open(i){idx=(i+cur.length)%cur.length;const p=cur[idx];const F=p.F,li=$('li');li.setAttribute('style',bg(F,FD)+';aspect-ratio:'+F[3]+'/'+F[4]+';width:min(100cqw,calc(100cqh*'+(F[3]/F[4])+'));max-height:100cqh');li.setAttribute('aria-label',p.c);
   $('lc').innerHTML=esc(p.c)+'<small>'+esc((p.d.k==='popup'?p.dl:p.d.lab)+' · '+(p.s||p.d.ses)+' · Photo: '+p.cr)+'</small>';
   renderTags();if(dbh&&curK==='review')setTimeout(()=>$('ti').focus(),0);
   $('dl').setAttribute('aria-disabled','true');li.textContent='';photoBlob(p).then(b=>{if(cur[idx]!==p)return;if(li._u)URL.revokeObjectURL(li._u);li._u=URL.createObjectURL(b);const dl=$('dl');dl.href=li._u;dl.download='Mirai-Tech-City-'+(p.c||'photo').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)+'.jpg';dl.setAttribute('aria-disabled','false');const im=document.createElement('img');im.src=li._u;im.alt=p.c;im.style.cssText='width:100%;height:100%;display:block;object-fit:contain';li.textContent='';li.appendChild(im)}).catch(()=>{});
@@ -144,7 +145,7 @@ $('lb').onclick=e=>{if(e.target.id==='lb'||e.target.classList.contains('stage'))
 document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))return;
   if(e.target.id==='wn'||e.target.id==='we')return;
   if(e.target.id==='ti'){const v=e.target.value.trim();if(e.key==='Enter'){e.preventDefault();const hb=$('sg').hidden?null:$('sg').querySelector('button.on');if(hb||v){addTag(hb?hb.dataset.n:v);e.target.value='';sugg()}else open(idx+1);return}if(e.key==='Escape'){close();return}if(v)return}if(e.key==='Escape')close();if(e.key==='ArrowLeft')open(idx-1);if(e.key==='ArrowRight')open(idx+1)});
-const BUILD='1797642215';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='1797642215'/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797643988';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
