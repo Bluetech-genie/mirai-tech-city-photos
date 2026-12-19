@@ -49,6 +49,15 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:9
 .ty li .mono{font-size:10.5px;color:var(--mute);letter-spacing:.1em}
 .ty .tyf{margin-top:34px;color:var(--mute)}
 .tab.tyt{border-color:var(--red)}
+.ty .tyg{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
+.ty .tyg li{padding:0}
+.ty .tyg a{display:block;color:inherit;text-decoration:none;height:100%}
+.ty .tyg .tyim{position:relative;aspect-ratio:3/2;overflow:hidden;background:var(--sumi)}
+.ty .tyg .tyim .sp{position:absolute;background-repeat:no-repeat}
+.ty .tyg b{padding:8px 10px 10px;font-size:14px}
+.ty .tyg a:hover b{color:var(--red)}
+.ty .tyg .tyno{display:flex;align-items:center;justify-content:center;color:var(--mizu);font-family:"Dela Gothic One",sans-serif;font-size:28px;letter-spacing:.1em}
+
 
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
@@ -166,7 +175,7 @@ const TY=[
  ['Supporters','People and partners who opened doors in Kobe and beyond.',[['Unchain Biomedical','Summit partner'],['Haus Fund','Summit partner'],['ASAGI Labs Ventures','Summit partner'],['Broken Symmetry Capital','Summit partner'],['Kobe University','Host'],['Kobe University MIC','MedTech Innovation Center'],['KBIC','Kobe Biomedical Innovation Cluster'],['CIC Japan','Supporter'],['HekaBio','Supporter'],['LEV Foundation','Supporter'],['Minicircle','Supporter'],['Longevity Biotech Fellowship','Supporter'],['CellHaus','Residency'],['Portopia Hotel','Community partner'],['GlycanAge','Community partner'],['GlobalDeal','Market-entry partner'],['Nikkei Longevity Project','Media partner']]]
 ];
 function thanks(){cur=[];curK='thanks';$('h').textContent='Thank you';$('sub').textContent='Mirai Tech City 2026 was built by many hands';
-$('g').innerHTML='<div class="ty"><p class="tyi">Mirai Tech City happened because a lot of people gave their time, their ideas and their energy. One month, one city, one community. This page is for them.</p>'+TY.map(([t,d,l])=>'<h3>'+esc(t)+'</h3><p class="tyd">'+esc(d)+'</p><ul>'+l.map(([n,r])=>'<li><b>'+esc(n)+'</b><span class="mono">'+esc(r)+'</span></li>').join('')+'</ul>').join('')+'<p class="tyf">Helped and not on this page? Tell us at team@miraitech.city and we will add you.</p></div>';
+$('g').innerHTML='<div class="ty"><p class="tyi">Mirai Tech City happened because a lot of people gave their time, their ideas and their energy. One month, one city, one community. There are many more to thank than fit on one page. This is for all of you.</p>'+TY.map(([t,d,l])=>'<h3>'+esc(t)+'</h3><p class="tyd">'+esc(d)+'</p><ul>'+l.map(([n,r])=>'<li><b>'+esc(n)+'</b><span class="mono">'+esc(r)+'</span></li>').join('')+'</ul>').join('')+'<h3>Speakers</h3><p class="tyd">Thank you to all '+SPK.length+' speakers who brought their work to Kobe. Tap a name to see your photos.</p><ul class="tyg">'+SPK.map(n=>{const ps=all.filter(p=>!p.hide&&p.p.includes(n)).sort((a,b)=>a.p.length-b.p.length);const im=ps.length?'<div class="tyim"><div class="sp" style="'+tsty(ps[0].T)+'"></div></div>':'<div class="tyim tyno">未来</div>';return '<li><a href="#s-'+slug(n)+'">'+im+'<b>'+esc(n)+'</b></a></li>'}).join('')+'</ul>'+'<p class="tyf">Helped and not on this page? Tell us at team@miraitech.city and we will add you.</p></div>';
 document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.k==='thanks')));
 const da=document.querySelector('.dla');if(da)da.style.display='none'}
 function byName(n){const l=all.filter(p=>p.p.some(x=>x.toLowerCase().includes(n.toLowerCase())));show(l,n,l.length+' photo'+(l.length===1?'':'s')+' across the month',null,null,false)}
@@ -208,7 +217,7 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
 const VIDEO='Ht1EiyU0TKA',FOLLOW=[];
 if(VIDEO){const hp=document.getElementById('hp');hp.parentNode.classList.add('hv');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797719932';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797720037';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
