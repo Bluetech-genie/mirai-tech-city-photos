@@ -34,13 +34,16 @@ function doPost(e) {
     if (s.getLastRow() > 5000) return json_({ok: false});
     s.appendRow([new Date(), k, "'" + n, !APPROVE, near ? "'check: " + near : '']);
   } finally { lock.releaseLock(); }
-  if (near) {
+  if (near) try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
       'Gallery tag to check: ' + n,
       'Someone tagged "' + n + '" on the photo "' + cap + '" (' + k + ').\n' +
       'It looks close to: ' + near + '\n\n' +
       'If it is a misspelling, fix the name in the tags sheet (or delete the row):\n' + ss.getUrl());
-  }
+  } catch (err) { console.error('mail failed: ' + err); }
   return json_({ok: true});
 }
+
+// Run once from the editor to grant the email permission.
+function authorize() { MailApp.getRemainingDailyQuota(); }
