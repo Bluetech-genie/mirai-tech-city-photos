@@ -20,6 +20,16 @@ function doGet() {
     if (APPROVE && v[i][3] !== true) continue;
     (out[k] = out[k] || []).push(n);
   }
+  const u = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('uploads');
+  if (u && u.getLastRow() > 1) {
+    const w = u.getDataRange().getValues(), ups = [];
+    for (let i = 1; i < w.length; i++) {
+      if (w[i][4] !== true) continue;
+      const id = String(w[i][6] || ''); if (!/^[\w-]{10,80}$/.test(id)) continue;
+      ups.push({id: id, t: String(w[i][2]).replace(/^'/, '').slice(0, 120), by: String(w[i][3]).replace(/^'/, '').replace(/\s*<.*$/, '').slice(0, 80), w: +w[i][7] || 0, h: +w[i][8] || 0});
+    }
+    out._ups = ups;
+  }
   return json_(out);
 }
 function doPost(e) {
@@ -29,7 +39,9 @@ function doPost(e) {
   const near = String(d.near || '').replace(/[\r\n\t]/g, ' ').slice(0, 200), cap = String(d.c || '').slice(0, 200);
   const by = String(d.by || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 80), em = String(d.em || '').trim().slice(0, 120);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || by.length < 2) return json_({ok: false});
-  if (!/^k\d{1,3}_\d{1,5}_\d{1,5}_\d{1,5}_\d{1,5}$/.test(k) || n.length < 2) return json_({ok: false});
+  if (d.act === 'upload') return upload_(d, by, em);
+  if (d.act === 'uploaded') return uploaded_(d, by, em);
+  if (!(/^k\d{1,3}_\d{1,5}_\d{1,5}_\d{1,5}_\d{1,5}$/.test(k) || /^u[\w-]{10,80}$/.test(k)) || n.length < 2) return json_({ok: false});
   if (d.act === 'remove') return removeRequest_(k, n, cap, by, em);
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
@@ -66,6 +78,54 @@ function removeRequest_(k, n, cap, by, em) {
       'Gallery: please remove "' + n + '"?',
       by + ' (' + em + ') asked to remove "' + n + '" from the photo "' + cap + '" (' + k + ').\n\n' +
       'To remove it, delete that name\'s row for this photo in the "tags" tab. Requests are logged in the "requests" tab:\n' + ss.getUrl());
+  } catch (err) { console.error('mail failed: ' + err); }
+  return json_({ok: true});
+}
+
+// Photo uploads from the gallery's own upload box. Visitors never see Drive.
+// Only JPEG and PNG are accepted. Files go into the "Share your photos" drop folder.
+const DROP_FOLDER = '1jI08uqZKxpbLn8tTGBXro1_Xa3mdwdzm';
+function upload_(d, by, em) {
+  const type = String(d.type || ''), b64 = String(d.data || '');
+  if (type !== 'image/jpeg' && type !== 'image/png') return json_({ok: false});
+  if (!b64 || b64.length > 20000000 || !/^[A-Za-z0-9+\/=]+$/.test(b64.slice(0, 200))) return json_({ok: false});
+  const bytes = Utilities.base64Decode(b64);
+  const jpg = bytes.length > 3 && (bytes[0] & 255) === 0xFF && (bytes[1] & 255) === 0xD8;
+  const png = bytes.length > 8 && (bytes[0] & 255) === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4E && bytes[3] === 0x47;
+  if (!(type === 'image/jpeg' ? jpg : png)) return json_({ok: false});
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const u = ss.getSheetByName('uploads') || ss.insertSheet('uploads');
+    if (u.getLastRow() === 0) { u.appendRow(['time', 'file', 'title', 'uploaded by', 'approved', 'link', 'id', 'w', 'h']); u.setFrozenRows(1); }
+    if (u.getLastRow() > 5000) return json_({ok: false});
+    const orig = String(d.name || 'photo').replace(/[^\w .()-]/g, '_').slice(0, 80);
+    const who = by.replace(/[^\w .-]/g, '_').slice(0, 40);
+    const stamp = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd-HHmmss');
+    const fname = stamp + ' ' + who + ' ' + orig.replace(/\.[^.]*$/, '') + (type === 'image/png' ? '.png' : '.jpg');
+    const f = DriveApp.getFolderById(DROP_FOLDER).createFile(Utilities.newBlob(bytes, type, fname));
+    const title = String(d.title || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 120);
+    f.setDescription((title ? title + '. ' : '') + 'Uploaded via the gallery by ' + by + ' <' + em + '>');
+    try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) {}
+    u.appendRow([new Date(), "'" + fname, "'" + title, "'" + by + ' <' + em + '>', false, f.getUrl(), f.getId(), Math.min(+d.w || 0, 9999), Math.min(+d.h || 0, 9999)]);
+    u.getRange(u.getLastRow(), 5).insertCheckboxes();
+  } finally { lock.releaseLock(); }
+  return json_({ok: true});
+}
+// Run once from the editor to grant the Drive permission for uploads.
+function authorizeDrive() { DriveApp.getFolderById(DROP_FOLDER).getName(); }
+
+// One email per batch so the owner knows there are photos to approve.
+function uploaded_(d, by, em) {
+  const n = Math.max(0, Math.min(+d.n || 0, 500));
+  if (!n) return json_({ok: true});
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      'Gallery: ' + n + ' new photo' + (n === 1 ? '' : 's') + ' to approve',
+      by + ' (' + em + ') uploaded ' + n + ' photo' + (n === 1 ? '' : 's') + ' to the gallery.\n\n' +
+      'Open the "uploads" tab, look at each link, and tick "approved" to show it on the site in "Shared by guests". ' +
+      'Leave it unticked to keep it hidden.\n' + ss.getUrl());
   } catch (err) { console.error('mail failed: ' + err); }
   return json_({ok: true});
 }
