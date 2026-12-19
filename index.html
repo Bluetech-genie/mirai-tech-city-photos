@@ -97,7 +97,7 @@ footer a{color:var(--red)}
 </div></header>
 <div class="bar"><div class="band">
 <div class="tabs" role="tablist" id="tabs"></div>
-<div class="find"><input id="q" type="search" placeholder="Find yourself: type your name" aria-label="Find photos by name" list="nl" autocomplete="off"><datalist id="nl"></datalist></div>
+<div class="find"><input id="q" type="text" placeholder="Find yourself: type your name" aria-label="Find photos by name" autocomplete="off" autocorrect="off" spellcheck="false"><datalist id="nl" hidden></datalist></div>
 </div></div>
 <main class="band">
 <div class="meta"><div><h2 id="h"></h2><p id="sub"></p></div><div class="dla"><span id="dls" class="dls" aria-live="polite"></span><button id="selb" class="btn ghost" type="button">Select photos</button><button id="dlsel" class="btn" type="button" hidden>Download selected (0)</button><button id="dlall" class="btn" type="button">Download all</button></div></div>
@@ -177,7 +177,7 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
 const VIDEO='',FOLLOW=[];
 if(VIDEO){const hp=document.getElementById('hp');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797644233';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797644571';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
