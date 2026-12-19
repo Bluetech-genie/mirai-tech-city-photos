@@ -78,7 +78,16 @@ footer a{color:var(--red)}
 .hp{position:relative;margin:0;background:#050506 url(hero.jpg) 55% 50%/cover no-repeat;min-height:320px}
 .hp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .hp figcaption{position:absolute;left:16px;bottom:12px;background:#050506;color:#F4F3F0;padding:4px 8px;font-size:11px}
+.hx.hv{grid-template-columns:minmax(0,9fr) 14px minmax(0,11fr);min-height:0}
+.hx.hv .acts .btn{padding:0 14px;letter-spacing:.1em;min-height:42px}
+.hx.hv h1{white-space:nowrap}
+.hx.hv .hl{padding-top:clamp(22px,2.6vw,40px);padding-bottom:clamp(22px,2.6vw,40px);gap:10px}
+.hx.hv h1{font-size:clamp(30px,3.2vw,50px);margin:4px 0 6px}
+.hx.hv .lede{font-size:16px}
+.hx.hv .hp{aspect-ratio:16/9;min-height:0;background:#050506}
 .seal{position:absolute;top:38px;left:-51px;z-index:1;width:74px;height:74px;border-radius:50%;background:#D0442C;color:#F4F3F0;font:400 22px/1.05 "Dela Gothic One",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-7deg)}
+.hx.hv .seal{display:none}
+@media(max-width:820px){.hx.hv{grid-template-columns:1fr;grid-template-rows:auto 10px auto}}
 @media(max-width:820px){.seal{left:auto;right:18px;top:-44px}.hx{grid-template-columns:1fr;grid-template-rows:auto 10px minmax(240px,52vw)}.obi{height:10px}}
 .tab,.find input,.dla .btn,.chip{border-radius:0!important}
 .bar{backdrop-filter:none;background:var(--bg)}
@@ -86,9 +95,8 @@ footer a{color:var(--red)}
 <header class="hero"><div class="hx">
 <div class="hl">
 <p class="mono">MIRAI TECH CITY · KOBE, JAPAN · OCTOBER 2026</p>
-<h1>MIRAI TECH CITY<br><span>PHOTOS</span></h1>
-<p class="lede">Five summit days, a month of popup life, 76 speakers, one city. Pick a day or type your name to find yourself. Tap any photo to see it full size.</p>
-<p class="lede">These photos come from everyone: the Mirai team, volunteers, speakers and friends. Took some yourself? Upload them. In a photo but not tagged? Open it and add your name.</p>
+<h1>MIRAI TECH<br>CITY <span>PHOTOS</span></h1>
+<p class="lede">Five summit days. 76 speakers. One city. Photos from everyone who was there. Find yourself, tag your name, add your own.</p>
 <p class="acts"><a class="btn up" href="https://drive.google.com/drive/folders/1jI08uqZKxpbLn8tTGBXro1_Xa3mdwdzm" target="_blank" rel="noopener">Upload your photos</a><a class="btn ghost" href="mailto:team@miraitech.city?subject=Mirai%20Tech%20City%202026%20photos" target="_blank" rel="noopener">Something wrong? Email us</a></p>
 <p class="mono fol" id="fol" hidden></p>
 </div>
@@ -176,9 +184,9 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
   if(e.target.id==='ti'){const v=e.target.value.trim();if(e.key==='Enter'){e.preventDefault();const hb=$('sg').hidden?null:$('sg').querySelector('button.on');if(hb||v){addTag(hb?hb.dataset.n:v);e.target.value='';$('tb').disabled=true;sugg()}else open(idx+1);return}if(e.key==='Escape'){close();return}if(v)return}if(e.key==='Escape')close();if(e.key==='ArrowLeft')open(idx-1);if(e.key==='ArrowRight')open(idx+1)});
 /* Aya's film: set VIDEO to the YouTube id once it's uploaded. FOLLOW: [label,url] pairs. */
 const VIDEO='Ht1EiyU0TKA',FOLLOW=[];
-if(VIDEO){const hp=document.getElementById('hp');hp.style.aspectRatio='16/9';hp.style.minHeight='0';hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
+if(VIDEO){const hp=document.getElementById('hp');hp.parentNode.classList.add('hv');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797714640';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797714856';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
