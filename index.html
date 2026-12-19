@@ -89,7 +89,7 @@ footer a{color:var(--red)}
 .hx.hv .seal{display:none}
 @media(max-width:820px){.hx.hv{grid-template-columns:1fr;grid-template-rows:auto 10px auto}}
 @media(max-width:820px){.seal{left:auto;right:18px;top:-44px}.hx{grid-template-columns:1fr;grid-template-rows:auto 10px minmax(240px,52vw)}.obi{height:10px}}
-.tab,.find input,.dla .btn,.chip{border-radius:0!important}
+.tab,.find input,.dla .btn,.chip,.lb .tchip,#ti,#tb{border-radius:0!important}
 .bar{backdrop-filter:none;background:var(--bg)}
 </style></head><body>
 <header class="hero"><div class="hx">
@@ -186,7 +186,7 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
 const VIDEO='Ht1EiyU0TKA',FOLLOW=[];
 if(VIDEO){const hp=document.getElementById('hp');hp.parentNode.classList.add('hv');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797715233';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797718627';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
@@ -196,7 +196,7 @@ let saving=Promise.resolve();
 function save(p){const st=$('ts');st.textContent='Saving…';const data={names:p.p.slice(),c:p.c,day:p.d.k,r:p.r||0,hide:!!p.hide};
   saving=saving.then(()=>dbh.doc('tags/'+p.key).set(data)).then(()=>{st.textContent='Saved'},()=>{st.textContent='Could not save. Try again.'})}
 function who(){try{return JSON.parse(sessionStorage.getItem('mtc_who')||'null')}catch(e){return null}}
-function addTag(v){if(!TAG_URL)return;const W=who();if(!W||!W.e){$('gate').hidden=false;$('wn').focus();return}const p=cur[idx];const K=[...new Set(names.concat(SPK))];const parts=v.split(/\s*(?:[,;/&+\n]|\band\b)\s*/i).map(x=>x.replace(/\s+/g,' ').trim().slice(0,80)).filter(x=>x.length>=2).slice(0,20);const added=[],had=[];for(let n of parts){const cn=closeName(n,K);let near='';if(cn.fix)n=cn.fix;else near=cn.near||'';if(p.p.includes(n)){had.push(n);continue}p.p=p.p.concat(n);added.push(n);postTag(p.key,n,near,p.c)}if(added.length){capRefresh();refreshNames()}if(had.length&&!added.length)$('ts').textContent=had.join(', ')+(had.length>1?' are':' is')+' already tagged'}
+function addTag(v){if(!TAG_URL)return;const W=who();if(!W||!W.e){$('gate').hidden=false;$('wn').focus();return}const p=cur[idx];const K=[...new Set(names.concat(SPK))];const parts=v.split(/\s*(?:[,;/&+\n]|\band\b)\s*/i).map(x=>x.replace(/\s+/g,' ').trim().slice(0,80)).filter(x=>x.length>=2).slice(0,20);const added=[],had=[];for(let n of parts){const cn=closeName(n,K);let near='';if(cn.fix)n=cn.fix;else near=cn.near||'';if(p.p.includes(n)){had.push(n);continue}p.p=p.p.concat(n);added.push(n);postTag(p.key,n,near,p.c)}if(added.length){capRefresh();refreshNames();renderTags()}if(had.length&&!added.length)$('ts').textContent=had.join(', ')+(had.length>1?' are':' is')+' already tagged'}
 function lev(a,b){const m=a.length,n=b.length;let d=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){let pr=d[0];d[0]=i;for(let j=1;j<=n;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,pr+(a[i-1]===b[j-1]?0:1));pr=t}}return d[n]}
 function closeName(n,K){const a=n.toLowerCase().trim(),w=a.split(' ');const ex=K.find(x=>x.toLowerCase()===a);if(ex)return{fix:ex};
 if(w.length===1){const f=K.filter(x=>x.toLowerCase().split(' ')[0]===a);if(f.length===1)return{fix:f[0]};if(f.length>1)return{near:f.join(' / ')};if(a.length>=3){const pf=K.filter(x=>x.toLowerCase().split(' ')[0].startsWith(a));if(pf.length===1)return{fix:pf[0]}}return{near:'(no surname)'}}
