@@ -1,6 +1,6 @@
 // Mirai Tech City photos: self-tagging backend (Google Apps Script bound to the "Gallery tags" sheet).
 // Deploy > New deployment > Web app: Execute as Me, Who has access: Anyone.
-// Rows: time | photo | name | approved | check. Delete a row to remove a tag.
+// Rows: time | photo | name | approved | check | added by. Delete a row to remove a tag.
 // APPROVE=true means tags only show after you tick "approved".
 const APPROVE = false;
 function sheet_() {
@@ -27,18 +27,20 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents); } catch (err) { return json_({ok: false}); }
   const k = String(d.k || ''), n = String(d.n || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 80);
   const near = String(d.near || '').replace(/[\r\n\t]/g, ' ').slice(0, 200), cap = String(d.c || '').slice(0, 200);
+  const by = String(d.by || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 80), em = String(d.em || '').trim().slice(0, 120);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || by.length < 2) return json_({ok: false});
   if (!/^k\d{1,3}_\d{1,5}_\d{1,5}_\d{1,5}_\d{1,5}$/.test(k) || n.length < 2) return json_({ok: false});
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const s = sheet_();
     if (s.getLastRow() > 5000) return json_({ok: false});
-    s.appendRow([new Date(), k, "'" + n, !APPROVE, near ? "'check: " + near : '']);
+    s.appendRow([new Date(), k, "'" + n, !APPROVE, near ? "'check: " + near : '', "'" + by + ' <' + em + '>']);
   } finally { lock.releaseLock(); }
   if (near) try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
       'Gallery tag to check: ' + n,
-      'Someone tagged "' + n + '" on the photo "' + cap + '" (' + k + ').\n' +
+      by + ' (' + em + ') tagged "' + n + '" on the photo "' + cap + '" (' + k + ').\n' +
       'It looks close to: ' + near + '\n\n' +
       'If it is a misspelling, fix the name in the tags sheet (or delete the row):\n' + ss.getUrl());
   } catch (err) { console.error('mail failed: ' + err); }
