@@ -14,12 +14,25 @@ function json_(o) {
 }
 function doGet() {
   const v = sheet_().getDataRange().getValues(), out = {};
+  // Removal requests ticked "done" in the requests tab hide that name on that photo.
+  const rq = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('requests'), gone = {}, rm = [];
+  if (rq && rq.getLastRow() > 1) {
+    const w = rq.getDataRange().getValues();
+    for (let i = 1; i < w.length; i++) {
+      if (w[i][5] !== true) continue;
+      const k = String(w[i][1]), n = String(w[i][2]).replace(/^'/, '').trim();
+      if (!k || !n) continue;
+      gone[k + '\u0001' + n.toLowerCase()] = true; rm.push([k, n]);
+    }
+  }
   for (let i = 1; i < v.length; i++) {
     const k = String(v[i][1]), n = String(v[i][2]).replace(/^'/, '').trim();
     if (!k || !n) continue;
     if (APPROVE && v[i][3] !== true) continue;
+    if (gone[k + '\u0001' + n.toLowerCase()]) continue;
     (out[k] = out[k] || []).push(n);
   }
+  if (rm.length) out._rm = rm;
   const u = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('uploads');
   if (u && u.getLastRow() > 1) {
     const w = u.getDataRange().getValues(), ups = [];
@@ -71,14 +84,16 @@ function removeRequest_(k, n, cap, by, em) {
   try {
     const r = ss.getSheetByName('requests') || ss.insertSheet('requests');
     if (r.getLastRow() === 0) r.appendRow(['time', 'photo', 'name to remove', 'photo title', 'asked by', 'done']);
+    if (r.getLastRow() > 1) r.getRange(2, 6, r.getLastRow() - 1, 1).insertCheckboxes();
     if (r.getLastRow() > 2000) return json_({ok: false});
     r.appendRow([new Date(), k, "'" + n, "'" + cap, "'" + by + ' <' + em + '>', false]);
+    r.getRange(r.getLastRow(), 6).insertCheckboxes();
   } finally { lock.releaseLock(); }
   try {
     MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
       'Gallery: please remove "' + n + '"?',
       by + ' (' + em + ') asked to remove "' + n + '" from the photo "' + cap + '" (' + k + ').\n\n' +
-      'To remove it, delete that name\'s row for this photo in the "tags" tab. Requests are logged in the "requests" tab:\n' + ss.getUrl());
+      'To remove it, tick "done" on this request in the "requests" tab:\n' + ss.getUrl());
   } catch (err) { console.error('mail failed: ' + err); }
   return json_({ok: true});
 }

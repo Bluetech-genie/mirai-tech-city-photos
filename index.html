@@ -38,6 +38,18 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:9
 #li{background-repeat:no-repeat;max-width:100%;border-radius:4px}
 .ph span{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;font-size:13px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.72));text-align:left}
 .empty{color:var(--mute);padding:40px 0}
+.ty{grid-column:1/-1;max-width:980px}
+.ty .tyi{font-size:17px;line-height:1.6;margin:0 0 28px;max-width:62ch}
+.ty h3{font-family:"Dela Gothic One",sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.04em;font-size:22px;margin:34px 0 4px;display:flex;align-items:center;gap:12px}
+.ty h3::before{content:"";width:28px;height:6px;background:var(--red);flex:none}
+.ty .tyd{color:var(--mute);margin:0 0 14px}
+.ty ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:8px}
+.ty li{border:1px solid var(--line);padding:12px 14px;background:var(--card);border-radius:0}
+.ty li b{display:block;font-weight:700;font-size:15px}
+.ty li .mono{font-size:10.5px;color:var(--mute);letter-spacing:.1em}
+.ty .tyf{margin-top:34px;color:var(--mute)}
+.tab.tyt{border-color:var(--red)}
+
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chip{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 footer.band{color:var(--mute);font-size:14px;border-top:1px solid var(--line);margin-top:40px}
@@ -132,23 +144,36 @@ const $=id=>document.getElementById(id);
 function refreshNames(){names=[...new Set(all.flatMap(p=>p.p))].sort()}
 (function(){const q=document.getElementById('q');const u=()=>q.removeAttribute('readonly');q.addEventListener('focus',u);q.addEventListener('pointerdown',u);q.addEventListener('blur',()=>q.setAttribute('readonly',''))})();
 refreshNames();
-$('tabs').innerHTML=D.map(d=>'<button class="tab" role="tab" data-k="'+d.k+'">'+esc(d.lab)+'<small>'+esc(d.ses)+'</small></button>').join('');
+$('tabs').innerHTML=D.map(d=>'<button class="tab" role="tab" data-k="'+d.k+'">'+esc(d.lab)+'<small>'+esc(d.ses)+'</small></button>').join('')+'<button class="tab tyt" role="tab" data-k="thanks">Thank you<small>Ninjas and supporters</small></button>';
 let cur=[],idx=0,curK=null,dbh=null,dlh=null;
 function show(list,title,sub,folder,k,sec){
   list=list.filter(p=>!p.hide);cur=list;curK=k;$('h').textContent=title;$('sub').textContent=sub;
     let ls=null;$('g').innerHTML=list.length?list.map((p,i)=>{const lab=sec?(p.g||p.s||'Around the day'):null;const h=(sec&&lab!==ls)?'<h3 class="sh">'+esc(lab)+'</h3>':'';ls=lab;return h+'<button class="ph" data-i="'+i+'" aria-label="'+esc(p.c)+'"><div class="sp" style="'+tsty(p.T)+'"></div><span>'+(k==='review'?'<b>#'+p.r+'</b> · '+esc((p.d.k==='popup'?p.dl:p.d.lab)+' · '+p.c):esc(p.c))+'</span></button>'}).join(''):'<p class="empty">No tagged photos yet for that name. Try your day instead, or write to team@miraitech.city and we will find yours.</p>';
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.k===k)));
-  sel=null;if(typeof dlUI==='function'&&$('dlall'))dlUI();
+  sel=null;{const da=document.querySelector('.dla');if(da)da.style.display=''}if(typeof dlUI==='function'&&$('dlall'))dlUI();
 }
 function route(keep){
   const h=decodeURIComponent(location.hash.slice(1));
   if(h.startsWith('s-')){const n=names.find(x=>slug(x)===h.slice(2));if(n){$('q').value=n;byName(n);return}}
   if(h==='review'){const l=all.filter(p=>p.r&&!p.p.length&&!p.hide);if(!keep)$('q').value='';show(l,'Who is this?',l.length+' photos with nobody named yet. Open one, type the names under it, press Enter. Arrow keys move to the next.',null,'review',false);return}
+  if(h==='thanks'){if(!keep)$('q').value='';thanks();return}
   const d=D.find(x=>'day-'+x.k===h)||D[0];
   if(!keep)$('q').value='';show(d.ph,d.lab+' · '+d.ses,d.ven+' · '+d.ph.filter(p=>!p.hide).length+' photos',d.folder,d.k,true);
 }
+
+const TY=[
+ ['Organising Committee','The people who said yes to building a city from scratch.',[['Victoria Masso','Chair'],['Pedro Henrich','Co-founder'],['Nelson Milla','Co-founder'],['Tateki Matsuda','Japan Biohacking Association']]],
+ ['Mirai Tech Ninjas','Promoting, inviting, hosting, carrying chairs. Nothing happened without you.',[['Urho Laara','Operations'],['Mayu','Operations'],['Max Koko','Ninja'],['Natalie Coles','Ninja'],['Valentina Grubisic','Ninja'],['Timofei Dort-Golts','Ninja'],['Alexey Strygin','Ninja'],['Our volunteers','20+ of you, every day']]],
+ ['Photos and film','The reason this gallery exists.',[['Aya McGlothlin','Happa World · film and photos'],['Anatoly Karlin','Photos'],['Antonio Cardenas','Photos'],['Everyone who shared','Phones, albums, uploads']]],
+ ['Supporters','Partners who opened doors in Kobe and beyond.',[['Kobe University','Host'],['Kobe University MIC','MedTech Innovation Center'],['KBIC and FBRI','Kobe Biomedical Innovation Cluster'],['CIC Japan','Support'],['HekaBio','Support'],['LEV Foundation','Support'],['Minicircle','Support'],['Longevity Biotech Fellowship','Support'],['CellHaus','Residency']]],
+ ['Partners','Summit, community, market entry and media.',[['Unchain Biomedical','Summit partner'],['Haus Fund','Summit partner'],['ASAGI Labs Ventures','Summit partner'],['Broken Symmetry Capital','Summit partner'],['Portopia Hotel','Community partner'],['GlycanAge','Community partner'],['GlobalDeal','Market-entry partner'],['Nikkei Longevity Project','Media partner']]]
+];
+function thanks(){cur=[];curK='thanks';$('h').textContent='Thank you';$('sub').textContent='Mirai Tech City 2026 was built by many hands';
+$('g').innerHTML='<div class="ty"><p class="tyi">Mirai Tech City happened because a lot of people gave their time, their ideas and their energy. One month, one city, one community. This page is for them.</p>'+TY.map(([t,d,l])=>'<h3>'+esc(t)+'</h3><p class="tyd">'+esc(d)+'</p><ul>'+l.map(([n,r])=>'<li><b>'+esc(n)+'</b><span class="mono">'+esc(r)+'</span></li>').join('')+'</ul>').join('')+'<p class="tyf">Helped and not on this page? Tell us at team@miraitech.city and we will add you.</p></div>';
+document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',String(t.dataset.k==='thanks')));
+const da=document.querySelector('.dla');if(da)da.style.display='none'}
 function byName(n){const l=all.filter(p=>p.p.some(x=>x.toLowerCase().includes(n.toLowerCase())));show(l,n,l.length+' photo'+(l.length===1?'':'s')+' across the month',null,null,false)}
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{location.hash='day-'+t.dataset.k});
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{location.hash=t.dataset.k==='thanks'?'thanks':'day-'+t.dataset.k});
 $('q').oninput=e=>{const v=e.target.value.trim();if(v.length<2){if(location.hash.startsWith('#s-'))history.replaceState(null,'','#');route(true);return}const ex=names.find(n=>n.toLowerCase()===v.toLowerCase());if(ex){history.replaceState(null,'','#s-'+slug(ex))}byName(v)};
 function open(i){idx=(i+cur.length)%cur.length;const p=cur[idx];const F=p.F,li=$('li');li.setAttribute('style',bg(F,FD)+';aspect-ratio:'+F[3]+'/'+F[4]+';width:min(100cqw,calc(100cqh*'+(F[3]/F[4])+'));max-height:100cqh');li.setAttribute('aria-label',p.c);
   $('lc').innerHTML=esc(p.c)+'<small>'+esc((p.d.k==='popup'?p.dl:p.d.lab)+' · '+(p.s||p.d.ses)+' · Photo: '+p.cr)+'</small>';
@@ -186,7 +211,7 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
 const VIDEO='Ht1EiyU0TKA',FOLLOW=[];
 if(VIDEO){const hp=document.getElementById('hp');hp.parentNode.classList.add('hv');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797718627';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797719104';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
@@ -227,8 +252,8 @@ b.disabled=false;say('Thank you! '+ok+' photo'+(ok===1?'':'s')+' sent. They show
 function addGuests(U){let G=D.find(d=>d.k==='guests');if(!G){G={k:'guests',lab:'Shared by guests',ses:'Photos from everyone',ven:'Uploaded by visitors and approved by the Mirai team',folder:null,ph:[]};D.push(G)}let n=0;
 U.forEach(u=>{const id=String(u.id||'');if(!/^[\w-]{10,80}$/.test(id)||byKey['u'+id])return;let w=+u.w||1600,h=+u.h||1200;if(!(w>0&&h>0)){w=1600;h=1200}
 const p={c:String(u.t||'Photo').slice(0,120)||'Photo',s:'',p:[],cr:String(u.by||'A guest').slice(0,80),dl:'',g:'Shared by guests',T:['https://drive.google.com/thumbnail?id='+id+'&sz=w600',0,0,w,h],F:['https://drive.google.com/thumbnail?id='+id+'&sz=w2000',0,0,w,h],d:G,key:'u'+id};byKey[p.key]=p;all.push(p);G.ph.push(p);n++});
-if(n){$('tabs').innerHTML=D.map(d=>'<button class="tab" role="tab" data-k="'+d.k+'">'+esc(d.lab)+'<small>'+esc(d.ses)+'</small></button>').join('');document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{location.hash='day-'+t.dataset.k})}return n>0}
-if(TAG_URL)fetch(TAG_URL).then(r=>r.json()).then(t=>{let ch=false;if(Array.isArray(t._ups)&&t._ups.length)ch=addGuests(t._ups)||ch;for(const k in t){const p=byKey[k];if(!p||!Array.isArray(t[k]))continue;t[k].forEach(n=>{n=String(n).slice(0,80);if(n&&!p.p.includes(n)){p.p.push(n);ch=true}})}if(ch){refreshNames();refresh()}}).catch(()=>{});
+if(n){$('tabs').innerHTML=D.map(d=>'<button class="tab" role="tab" data-k="'+d.k+'">'+esc(d.lab)+'<small>'+esc(d.ses)+'</small></button>').join('')+'<button class="tab tyt" role="tab" data-k="thanks">Thank you<small>Ninjas and supporters</small></button>';document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{location.hash=t.dataset.k==='thanks'?'thanks':'day-'+t.dataset.k})}return n>0}
+if(TAG_URL)fetch(TAG_URL).then(r=>r.json()).then(t=>{let ch=false;if(Array.isArray(t._ups)&&t._ups.length)ch=addGuests(t._ups)||ch;if(Array.isArray(t._rm))t._rm.forEach(r=>{const p=byKey[r&&r[0]];if(!p)return;const lo=String(r[1]||'').toLowerCase(),b=p.p.length;p.p=p.p.filter(n=>n.toLowerCase()!==lo);if(p.p.length!==b)ch=true});for(const k in t){const p=byKey[k];if(!p||!Array.isArray(t[k]))continue;t[k].forEach(n=>{n=String(n).slice(0,80);if(n&&!p.p.includes(n)){p.p.push(n);ch=true}})}if(ch){refreshNames();refresh()}}).catch(()=>{});
 $('th').onclick=()=>{const p=cur[idx];p.hide=true;save(p);cur.splice(idx,1);if(!cur.length){close();return}open(idx)};
 $('tc').onclick=e=>{const b=e.target.closest('button.tx');if(!b||!TAG_URL)return;const p=cur[idx],n=p.p[+b.dataset.i];if(!n)return;const st=$('ts');st.innerHTML='<span class="rqp">Send a request to remove '+esc(n)+' from this photo? <button type="button" class="go">Send request</button><button type="button" class="no">Cancel</button></span>';st.querySelector('.no').onclick=()=>{st.textContent=''};st.querySelector('.go').onclick=()=>reqRemove(p,n);st.querySelector('.go').focus()};
 function reqRemove(p,n){const W=who();if(!W||!W.e){$('gate').hidden=false;$('wn').focus();return}(reqd[p.key]=reqd[p.key]||[]).push(n);renderTags();$('ts').textContent='Request sent. We will check and remove '+n+' if it is wrong.';fetch(TAG_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({act:'remove',k:p.key,n,c:p.c||'',by:W.n,em:W.e})}).catch(()=>{$('ts').textContent='Could not send. Try again.'})}
