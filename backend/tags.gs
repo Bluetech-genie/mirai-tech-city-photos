@@ -39,6 +39,7 @@ function doPost(e) {
   const near = String(d.near || '').replace(/[\r\n\t]/g, ' ').slice(0, 200), cap = String(d.c || '').slice(0, 200);
   const by = String(d.by || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 80), em = String(d.em || '').trim().slice(0, 120);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || by.length < 2) return json_({ok: false});
+  if (d.act === 'visit') return visit_(d, by, em);
   if (d.act === 'upload') return upload_(d, by, em);
   if (d.act === 'uploaded') return uploaded_(d, by, em);
   if (!(/^k\d{1,3}_\d{1,5}_\d{1,5}_\d{1,5}_\d{1,5}$/.test(k) || /^u[\w-]{10,80}$/.test(k)) || n.length < 2) return json_({ok: false});
@@ -127,5 +128,18 @@ function uploaded_(d, by, em) {
       'Open the "uploads" tab, look at each link, and tick "approved" to show it on the site in "Shared by guests". ' +
       'Leave it unticked to keep it hidden.\n' + ss.getUrl());
   } catch (err) { console.error('mail failed: ' + err); }
+  return json_({ok: true});
+}
+
+// Log each entry through the gallery's name + email screen.
+function visit_(d, by, em) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const v = ss.getSheetByName('visits') || ss.insertSheet('visits');
+    if (v.getLastRow() === 0) { v.appendRow(['time', 'name', 'email', 'device']); v.setFrozenRows(1); }
+    if (v.getLastRow() > 20000) return json_({ok: false});
+    v.appendRow([new Date(), "'" + by, "'" + em, "'" + String(d.ua || '').replace(/[\r\n\t]/g, ' ').slice(0, 60)]);
+  } finally { lock.releaseLock(); }
   return json_({ok: true});
 }
