@@ -30,6 +30,7 @@ function doPost(e) {
   const by = String(d.by || '').replace(/[\r\n\t]/g, ' ').trim().slice(0, 80), em = String(d.em || '').trim().slice(0, 120);
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) || by.length < 2) return json_({ok: false});
   if (!/^k\d{1,3}_\d{1,5}_\d{1,5}_\d{1,5}_\d{1,5}$/.test(k) || n.length < 2) return json_({ok: false});
+  if (d.act === 'remove') return removeRequest_(k, n, cap, by, em);
   const lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     const s = sheet_();
@@ -49,3 +50,22 @@ function doPost(e) {
 
 // Run once from the editor to grant the email permission.
 function authorize() { MailApp.getRemainingDailyQuota(); }
+
+// Someone asked to remove a name: log it in the "requests" tab and email the owner. Nothing is deleted.
+function removeRequest_(k, n, cap, by, em) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const r = ss.getSheetByName('requests') || ss.insertSheet('requests');
+    if (r.getLastRow() === 0) r.appendRow(['time', 'photo', 'name to remove', 'photo title', 'asked by', 'done']);
+    if (r.getLastRow() > 2000) return json_({ok: false});
+    r.appendRow([new Date(), k, "'" + n, "'" + cap, "'" + by + ' <' + em + '>', false]);
+  } finally { lock.releaseLock(); }
+  try {
+    MailApp.sendEmail(Session.getEffectiveUser().getEmail(),
+      'Gallery: please remove "' + n + '"?',
+      by + ' (' + em + ') asked to remove "' + n + '" from the photo "' + cap + '" (' + k + ').\n\n' +
+      'To remove it, delete that name\'s row for this photo in the "tags" tab. Requests are logged in the "requests" tab:\n' + ss.getUrl());
+  } catch (err) { console.error('mail failed: ' + err); }
+  return json_({ok: true});
+}
