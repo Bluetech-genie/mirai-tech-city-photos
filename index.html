@@ -48,7 +48,7 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:9
 .ty li b{display:block;font-weight:700;font-size:15px}
 .ty li .mono{font-size:10.5px;color:var(--mute);letter-spacing:.1em}
 .ty .tyf{margin-top:34px;color:var(--mute)}
-.tyl{margin:14px 0 0}.tyl a{font:500 13px/1.6 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--red);text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:3px}.tyl a:hover{color:#fff;border-color:#fff}
+.hero .acts .brk{flex:0 0 100%;height:0}.hero .acts .tyl{flex:0 0 auto;display:inline-block!important;visibility:visible!important;margin:12px 0 0;white-space:normal;max-width:100%;overflow-wrap:anywhere}.tyl{font:500 13px/1.6 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--red);text-decoration:none;border-bottom:2px solid var(--red);padding-bottom:3px}.tyl:hover{color:#fff;border-color:#fff}
 .ty .tyg{grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr))}
 .ty .tyg li{padding:0}
 .ty .tyg a{display:block;color:inherit;text-decoration:none;height:100%}
@@ -118,8 +118,8 @@ footer a{color:var(--red)}
 <p class="mono">MIRAI TECH CITY · KOBE, JAPAN · OCTOBER 2026</p>
 <h1>MIRAI TECH<br>CITY <span>PHOTOS</span></h1>
 <p class="lede">Five summit days. 76 speakers. One city. Photos from everyone who was there. Find yourself, tag your name, add your own.</p>
-<p class="acts"><button type="button" class="btn up" id="upb">Upload your photos</button><input type="file" id="upf" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden><a class="btn ghost" href="mailto:team@miraitech.city?subject=Mirai%20Tech%20City%202026%20photos" target="_blank" rel="noopener">Something wrong? Email us</a></p>
-<p class="tyl"><a href="#thanks" id="tyl">Thank you, Mirai Tech Ninjas &#8594;</a></p><p class="ups" id="ups" aria-live="polite" hidden></p><p class="mono fol" id="fol" hidden></p>
+<p class="acts"><button type="button" class="btn up" id="upb">Upload your photos</button><input type="file" id="upf" accept="image/jpeg,image/png,.jpg,.jpeg,.png" multiple hidden><a class="btn ghost" href="mailto:team@miraitech.city?subject=Mirai%20Tech%20City%202026%20photos" target="_blank" rel="noopener">Something wrong? Email us</a><span class="brk" aria-hidden="true"></span><a href="#thanks" id="tyl" class="tyl">Thank you to everyone who made it happen &#8594;</a></p>
+<p class="ups" id="ups" aria-live="polite" hidden></p><p class="mono fol" id="fol" hidden></p>
 </div>
 <div class="obi" aria-hidden="true"></div>
 <figure class="hp" id="hp"><div class="seal" aria-hidden="true">未<br>来</div><figcaption class="mono">FIG. 00 · SUMMIT II · DAY 2 · KOBE · 25 OCT 2026</figcaption></figure>
@@ -218,7 +218,7 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
 const VIDEO='Ht1EiyU0TKA',FOLLOW=[];
 if(VIDEO){const hp=document.getElementById('hp');hp.parentNode.classList.add('hv');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797722602';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797723211';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
