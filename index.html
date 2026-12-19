@@ -75,7 +75,7 @@ footer a{color:var(--red)}
 .hero .acts .btn:hover{background:#D0442C;color:#F4F3F0;border-color:#D0442C}
 .hero .fol a{color:#F4F3F0;text-decoration:none;border-bottom:1px solid #D0442C;margin-left:14px}
 .obi{background:#D0442C}
-.hp{position:relative;margin:0;background:#050506 url(hero.jpg) center/cover no-repeat;min-height:320px}
+.hp{position:relative;margin:0;background:#050506 url(hero.jpg) 55% 50%/cover no-repeat;min-height:320px}
 .hp iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .hp figcaption{position:absolute;left:16px;bottom:12px;background:#050506;color:#F4F3F0;padding:4px 8px;font-size:11px}
 .seal{position:absolute;top:38px;left:-51px;z-index:1;width:74px;height:74px;border-radius:50%;background:#D0442C;color:#F4F3F0;font:400 22px/1.05 "Dela Gothic One",sans-serif;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-7deg)}
@@ -93,7 +93,7 @@ footer a{color:var(--red)}
 <p class="mono fol" id="fol" hidden></p>
 </div>
 <div class="obi" aria-hidden="true"></div>
-<figure class="hp" id="hp"><div class="seal" aria-hidden="true">未<br>来</div><figcaption class="mono">FIG. 00 · DEMO DAY · ORBIS HALL, KOBE · 26 OCT 2026</figcaption></figure>
+<figure class="hp" id="hp"><div class="seal" aria-hidden="true">未<br>来</div><figcaption class="mono">FIG. 00 · SUMMIT II · DAY 2 · KOBE · 25 OCT 2026</figcaption></figure>
 </div></header>
 <div class="bar"><div class="band">
 <div class="tabs" role="tablist" id="tabs"></div>
@@ -178,7 +178,7 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
 const VIDEO='',FOLLOW=[];
 if(VIDEO){const hp=document.getElementById('hp');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797645531';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797645943';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
