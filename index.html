@@ -24,7 +24,7 @@ h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 12px;font-weight:9
 .tab small{display:block;font-size:13px;color:var(--mute)}
 .tab[aria-selected=true]{background:var(--red);border-color:var(--red);color:#fff}.tab[aria-selected=true] small{color:#ffe3dd}
 .find{margin-left:auto;position:relative;flex:1 1 220px;max-width:320px}
-.find input{width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.find input{-webkit-appearance:none;appearance:none;width:100%;min-height:44px;font:inherit;font-size:16px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .dla{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.dla .btn{cursor:pointer;font:inherit;font-weight:600;border:1px solid var(--red);background:var(--red);color:#fff}.dla .btn.ghost{background:none;color:inherit;border-color:#4a454c}.dla .btn[disabled]{opacity:.5;cursor:default}.dls{color:#a39ca3;font-size:13px}.grid.selm .ph{cursor:pointer}.ph.on{outline:3px solid var(--red);outline-offset:-3px}.ph.on::after{content:"✓";position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
 .meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;margin-bottom:18px}
@@ -97,7 +97,7 @@ footer a{color:var(--red)}
 </div></header>
 <div class="bar"><div class="band">
 <div class="tabs" role="tablist" id="tabs"></div>
-<div class="find"><input id="q" type="text" placeholder="Find yourself: type your name" aria-label="Find photos by name" autocomplete="off" autocorrect="off" spellcheck="false"><datalist id="nl" hidden></datalist></div>
+<div class="find"><input id="q" type="search" name="mtc-find-x" readonly placeholder="Find yourself: type who to look for" aria-label="Find photos of a person" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other"></div>
 </div></div>
 <main class="band">
 <div class="meta"><div><h2 id="h"></h2><p id="sub"></p></div><div class="dla"><span id="dls" class="dls" aria-live="polite"></span><button id="selb" class="btn ghost" type="button">Select photos</button><button id="dlsel" class="btn" type="button" hidden>Download selected (0)</button><button id="dlall" class="btn" type="button">Download all</button></div></div>
@@ -121,7 +121,8 @@ const all=[],byKey={};D.forEach(d=>d.ph.forEach(p=>{p.d=d;p.key='k'+p.F.join('_'
 const SPK=["Adam Gries", "Alice Gilman", "Anthony Willoughby", "Aubrey de Grey", "Aya McGlothlin", "Bilal Kharouni", "Brandon Possin", "Brian Sanders", "Cesar Gonzales", "Daniel Burger", "Derya Unutmaz", "Devinder Sodhi", "Eleanor Sheekey", "Elen Capri", "Elliot Roth", "Felix Oen", "Florian Geier", "George Church", "Hisatomo Kowa", "Ian Huyett", "Iris Jiang", "Irit Rappley", "Joe Betts-LaCroix", "Jordan Lasker", "Jose Cordeiro", "Josh Mann", "Julie Ying Baron", "Juliette Humer", "Kaarthik Abhinav Balakrishnan", "Karen Onuma", "Keiko Kobayashi", "Keita Masui", "Kentaroh Takagaki", "Kosuke Kato", "Kyungmin Kim", "Laurence Ion", "Louise Hecker", "Mac Davis", "Marian Goodell", "Masanori Miyanishi", "Masataka Watanabe", "Masayo Takahashi", "Matt Scholz", "Michael Levin", "Motoshi Hayano", "Muneaki Goto", "Natalie S. Coles de Grey", "Nathan Cheng", "Nelson Milla", "Olaf Witkowski", "Patri Friedman", "Paul Yang", "Pedro Henrich", "Rie Yano", "Rob Claar", "Rodney Kelly", "Ryan J. McCall", "Shin-ichiro Imai", "Shingo Kawasaki", "Shun Maruyama", "Sophia Z. Boettcher Kimura", "Stuart Reid", "Takahiro Yasuda", "Takashi Aoi", "Tateki Matsuda", "Taylor Capito", "Todd Porter", "Tomonari Abe", "Victoria Masso", "Walter Patterson", "Yoshihiro Muragaki", "Yosuke Nakashima", "Yuichi Fukunaga", "Yuki Hanyu", "Yutaka Fujimoto", "Zain Rana"];
 let names=[];
 const $=id=>document.getElementById(id);
-function refreshNames(){names=[...new Set(all.flatMap(p=>p.p))].sort();$('nl').innerHTML=names.map(n=>'<option value="'+esc(n)+'">').join('')}
+function refreshNames(){names=[...new Set(all.flatMap(p=>p.p))].sort()}
+(function(){const q=document.getElementById('q');const u=()=>q.removeAttribute('readonly');q.addEventListener('focus',u);q.addEventListener('pointerdown',u);q.addEventListener('blur',()=>q.setAttribute('readonly',''))})();
 refreshNames();
 $('tabs').innerHTML=D.map(d=>'<button class="tab" role="tab" data-k="'+d.k+'">'+esc(d.lab)+'<small>'+esc(d.ses)+'</small></button>').join('');
 let cur=[],idx=0,curK=null,dbh=null,dlh=null;
@@ -177,7 +178,7 @@ document.addEventListener('keydown',e=>{if(!$('lb').classList.contains('on'))ret
 const VIDEO='',FOLLOW=[];
 if(VIDEO){const hp=document.getElementById('hp');hp.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+VIDEO+'?rel=0" title="Mirai Tech City 2026 film by Aya McGlothlin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';}
 if(FOLLOW.length){const f=document.getElementById('fol');f.textContent='Follow us';FOLLOW.forEach(([l,u])=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=l;f.appendChild(a)});f.hidden=false;}
-const BUILD='1797645252';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
+const BUILD='1797645439';fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD=.(\d+)./);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('rl'+m[1])){sessionStorage.setItem('rl'+m[1],1);location.replace(location.pathname+'?v='+m[1]+location.hash)}}).catch(()=>{});
 const TAG_URL='https://script.google.com/macros/s/AKfycbyo_eegx_CQX8_T2cvy6STAJdfAnSZBRpQEQD5Wfjf-xyb_LwklH-sZtYGW6_bZ2dP7/exec';
 function renderTags(){const p=cur[idx];if(!p)return;const te=$('te');te.hidden=!TAG_URL;if(!TAG_URL)return;$('th').hidden=true;$('ts').textContent='';const R=reqd[p.key]||[];
   $('tc').innerHTML=p.p.map((n,i)=>R.includes(n)?'<span class="tchip rq" title="Removal requested">'+esc(n)+' · requested</span>':'<span class="tchip">'+esc(n)+'<button class="tx" type="button" data-i="'+i+'" title="Ask to remove this name" aria-label="Ask to remove '+esc(n)+'">×</button></span>').join('')}
