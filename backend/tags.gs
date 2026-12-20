@@ -112,7 +112,9 @@ function removeRequest_(k, n, cap, by, em) {
 
 // Photo uploads from the gallery's own upload box. Visitors never see Drive.
 // Only JPEG and PNG are accepted. Files go into the "Share your photos" drop folder.
-const DROP_FOLDER = '1jI08uqZKxpbLn8tTGBXro1_Xa3mdwdzm';
+// The folder ID is kept out of this public file: set it in the Apps Script editor
+// (Project settings > Script properties > DROP_FOLDER). The folder itself is private.
+const DROP_FOLDER = PropertiesService.getScriptProperties().getProperty('DROP_FOLDER') || '';
 function upload_(d, by, em) {
   const type = String(d.type || ''), b64 = String(d.data || '');
   if (type !== 'image/jpeg' && type !== 'image/png') return json_({ok: false});
